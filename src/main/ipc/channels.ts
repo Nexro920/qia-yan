@@ -1,0 +1,21 @@
+export const ipcChannels = {
+  profileList: 'profiles:list',
+  profileCreate: 'profiles:create',
+  profileUpdate: 'profiles:update',
+  profileRemove: 'profiles:remove',
+  memoryList: 'memories:list', memoryConfirm: 'memories:confirm', memoryUpdate: 'memories:update', memoryRemove: 'memories:remove',
+  recordList: 'records:list',
+  aiSettingsGet: 'settings:ai:get',
+  aiSettingsSave: 'settings:ai:save',
+  openAiApiKeySave: 'settings:openai-key:save',
+  openAiApiKeyRemove: 'settings:openai-key:remove',
+  openAiConnectionTest: 'settings:openai:test',
+  localStorageInfo: 'settings:storage-info',
+  screenshotOcr: 'ocr:screenshot:recognize',
+  screenCaptureOcr: 'ocr:screen-capture:recognize',
+  globalShortcutGet: 'shortcuts:global:get',
+  globalShortcutSave: 'shortcuts:global:save',
+  clipboardTextReceived: 'shortcuts:clipboard:text',
+  clipboardError: 'shortcuts:clipboard:error',
+  replyGenerate: 'replies:generate'
+} as const
