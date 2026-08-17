@@ -5,6 +5,8 @@ import { GenerateReplyService } from './application/generate-reply-service'
 import { AiConfigurationService } from './application/ai-configuration-service'
 import { OpenAIResponsesAssistant } from './infrastructure/ai/openai-responses-assistant'
 import { OpenAiSdkConnectivity } from './infrastructure/ai/openai-connectivity'
+import { OpenAiClientFactory } from './infrastructure/ai/openai-client-factory'
+import { createElectronSystemProxyResolver } from './infrastructure/network/electron-system-proxy-resolver'
 import { SqliteProfileRepository } from './infrastructure/storage/sqlite-profile-repository'
 import { SqliteAiSettingsRepository } from './infrastructure/storage/sqlite-ai-settings-repository'
 import { WindowsCredentialStore } from './infrastructure/security/windows-credential-store'
@@ -71,8 +73,10 @@ app.whenReady().then(async () => {
   const profiles = new SqliteProfileRepository(databasePath)
   const settings = new SqliteAiSettingsRepository(databasePath)
   const credentials = new WindowsCredentialStore()
-  const generateReply = new GenerateReplyService(profiles, new OpenAIResponsesAssistant(settings, credentials))
-  const aiConfiguration = new AiConfigurationService(settings, credentials, new OpenAiSdkConnectivity())
+  const resolveSystemProxy = createElectronSystemProxyResolver()
+  const clientFactory = new OpenAiClientFactory(settings, resolveSystemProxy)
+  const generateReply = new GenerateReplyService(profiles, new OpenAIResponsesAssistant(settings, credentials, clientFactory))
+  const aiConfiguration = new AiConfigurationService(settings, credentials, new OpenAiSdkConnectivity(clientFactory), settings, resolveSystemProxy)
   const shortcutService = new GlobalShortcutService(settings, globalShortcut, () => {
     try {
       sendToWorkbench(ipcChannels.clipboardTextReceived, readCurrentClipboardPlainText(clipboard))

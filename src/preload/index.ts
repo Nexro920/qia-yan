@@ -44,7 +44,9 @@ const api: DesktopApi = {
     saveOpenAiApiKey: (apiKey) => ipcRenderer.invoke(ipcChannels.openAiApiKeySave, apiKey),
     removeOpenAiApiKey: () => ipcRenderer.invoke(ipcChannels.openAiApiKeyRemove),
     testOpenAiConnection: (apiKey, model) => ipcRenderer.invoke(ipcChannels.openAiConnectionTest, apiKey, model),
-    getLocalStorageInfo: () => ipcRenderer.invoke(ipcChannels.localStorageInfo)
+    getLocalStorageInfo: () => ipcRenderer.invoke(ipcChannels.localStorageInfo),
+    getNetworkProxy: () => ipcRenderer.invoke(ipcChannels.networkProxyGet),
+    saveNetworkProxy: (input) => ipcRenderer.invoke(ipcChannels.networkProxySave, input)
   }
 }
 

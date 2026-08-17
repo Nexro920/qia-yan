@@ -64,6 +64,8 @@ export function registerIpc(dependencies: {
   ipcMain.handle(ipcChannels.openAiApiKeySave, (_event, apiKey: string) => dependencies.aiConfiguration.saveApiKey(apiKey))
   ipcMain.handle(ipcChannels.openAiApiKeyRemove, () => dependencies.aiConfiguration.removeApiKey())
   ipcMain.handle(ipcChannels.openAiConnectionTest, (_event, apiKey?: string, model?) => dependencies.aiConfiguration.testConnection(apiKey, model))
+  ipcMain.handle(ipcChannels.networkProxyGet, () => dependencies.aiConfiguration.getNetworkProxy())
+  ipcMain.handle(ipcChannels.networkProxySave, (_event, input) => dependencies.aiConfiguration.saveNetworkProxy(input))
   ipcMain.handle(ipcChannels.localStorageInfo, () => dependencies.storageInfo)
   ipcMain.handle(ipcChannels.globalShortcutGet, () => dependencies.globalShortcut.get())
   ipcMain.handle(ipcChannels.globalShortcutSave, (_event, input: GlobalShortcutSettings) => dependencies.globalShortcut.save(input))

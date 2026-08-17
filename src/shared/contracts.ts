@@ -62,6 +62,20 @@ export interface GlobalShortcutStatus extends GlobalShortcutSettings {
   error?: string
 }
 
+export type NetworkProxyMode = 'manual' | 'system' | 'direct'
+
+export interface NetworkProxySettings {
+  mode: NetworkProxyMode
+  /** 例如 http://127.0.0.1:7890 或 socks5://127.0.0.1:7891 */
+  manualUrl: string
+}
+
+export interface NetworkProxyStatus extends NetworkProxySettings {
+  /** 实际生效的代理地址，不含认证信息 */
+  effectiveProxy?: string
+  source: NetworkProxyMode
+}
+
 export interface RelationshipProfile {
   id: string
   nickname: string
@@ -160,6 +174,8 @@ export interface DesktopApi {
     removeOpenAiApiKey(): Promise<AiReplySettings>
     testOpenAiConnection(apiKey?: string, model?: OpenAiModel): Promise<AiConnectionStatus>
     getLocalStorageInfo(): Promise<LocalStorageInfo>
+    getNetworkProxy(): Promise<NetworkProxyStatus>
+    saveNetworkProxy(input: NetworkProxySettings): Promise<NetworkProxyStatus>
   }
   replies: {
     generate(input: ReplyRequest): Promise<ReplyGeneration>

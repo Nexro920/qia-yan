@@ -10,6 +10,8 @@ export const ipcChannels = {
   openAiApiKeySave: 'settings:openai-key:save',
   openAiApiKeyRemove: 'settings:openai-key:remove',
   openAiConnectionTest: 'settings:openai:test',
+  networkProxyGet: 'settings:network-proxy:get',
+  networkProxySave: 'settings:network-proxy:save',
   localStorageInfo: 'settings:storage-info',
   screenshotOcr: 'ocr:screenshot:recognize',
   screenCaptureOcr: 'ocr:screen-capture:recognize',

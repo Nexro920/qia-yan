@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3'
-import type { AiReplySettingsInput, GlobalShortcutSettings } from '../../../shared/contracts'
-import type { AiSettingsRepository, GlobalShortcutSettingsRepository } from '../../domain/ports'
+import type { AiReplySettingsInput, GlobalShortcutSettings, NetworkProxySettings } from '../../../shared/contracts'
+import type { AiSettingsRepository, GlobalShortcutSettingsRepository, NetworkProxySettingsRepository } from '../../domain/ports'
 
 const defaultSettings: AiReplySettingsInput = {
   model: 'gpt-5.6-terra',
@@ -16,6 +16,11 @@ const defaultSettings: AiReplySettingsInput = {
 const defaultGlobalShortcutSettings: GlobalShortcutSettings = {
   enabled: true,
   accelerator: 'Ctrl+Alt+A'
+}
+
+const defaultNetworkProxySettings: NetworkProxySettings = {
+  mode: 'manual',
+  manualUrl: 'http://127.0.0.1:7890'
 }
 
 function normalizeSettings(value: unknown): AiReplySettingsInput {
@@ -47,7 +52,18 @@ function normalizeGlobalShortcutSettings(value: unknown): GlobalShortcutSettings
   }
 }
 
-export class SqliteAiSettingsRepository implements AiSettingsRepository, GlobalShortcutSettingsRepository {
+function normalizeNetworkProxySettings(value: unknown): NetworkProxySettings {
+  const saved = value && typeof value === 'object' ? value as Partial<NetworkProxySettings> : {}
+  const modes = new Set(['manual', 'system', 'direct'])
+  return {
+    mode: modes.has(saved.mode ?? '') ? saved.mode! : defaultNetworkProxySettings.mode,
+    manualUrl: typeof saved.manualUrl === 'string'
+      ? saved.manualUrl.trim().slice(0, 200)
+      : defaultNetworkProxySettings.manualUrl
+  }
+}
+
+export class SqliteAiSettingsRepository implements AiSettingsRepository, GlobalShortcutSettingsRepository, NetworkProxySettingsRepository {
   private readonly db: Database.Database
 
   constructor(filePath: string) {
@@ -97,6 +113,26 @@ export class SqliteAiSettingsRepository implements AiSettingsRepository, GlobalS
     const value = JSON.stringify(input)
     this.db.prepare(`
       INSERT INTO app_settings (key, value, updated_at) VALUES ('global_shortcut_settings', ?, ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+    `).run(value, new Date().toISOString())
+    return input
+  }
+
+  async getNetworkProxySettings(): Promise<NetworkProxySettings> {
+    const row = this.db.prepare(`SELECT value FROM app_settings WHERE key = 'network_proxy_settings'`).get() as { value: string } | undefined
+    if (!row) return { ...defaultNetworkProxySettings }
+
+    try {
+      return normalizeNetworkProxySettings(JSON.parse(row.value))
+    } catch {
+      return { ...defaultNetworkProxySettings }
+    }
+  }
+
+  async saveNetworkProxySettings(input: NetworkProxySettings): Promise<NetworkProxySettings> {
+    const value = JSON.stringify(input)
+    this.db.prepare(`
+      INSERT INTO app_settings (key, value, updated_at) VALUES ('network_proxy_settings', ?, ?)
       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
     `).run(value, new Date().toISOString())
     return input

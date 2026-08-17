@@ -1,4 +1,4 @@
-import type { AiReplySettingsInput, GlobalShortcutSettings, LocalOcrResult, OpenAiModel, ReplyGeneration, ReplyRecord, ReplyRequest, RelationshipMemory, RelationshipProfile } from '../../shared/contracts'
+import type { AiReplySettingsInput, GlobalShortcutSettings, LocalOcrResult, NetworkProxySettings, NetworkProxyStatus, OpenAiModel, ReplyGeneration, ReplyRecord, ReplyRequest, RelationshipMemory, RelationshipProfile } from '../../shared/contracts'
 
 export interface ProfileRepository {
   list(): Promise<RelationshipProfile[]>
@@ -32,6 +32,13 @@ export interface GlobalShortcutSettingsRepository {
   getGlobalShortcutSettings(): Promise<GlobalShortcutSettings>
   saveGlobalShortcutSettings(input: GlobalShortcutSettings): Promise<GlobalShortcutSettings>
 }
+
+export interface NetworkProxySettingsRepository {
+  getNetworkProxySettings(): Promise<NetworkProxySettings>
+  saveNetworkProxySettings(input: NetworkProxySettings): Promise<NetworkProxySettings>
+}
+
+export type SystemProxyResolver = (targetUrl: string) => Promise<string>
 
 export interface SecureCredentialStore {
   getOpenAiApiKey(): Promise<string | null>
